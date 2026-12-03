@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storybook Botani — Prudent Media 04</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF6EE',
+            paperDark: '#F1E9D8',
+            paperBorder: '#DFD3BC',
+            ink: '#2C2621',
+            inkMuted: '#5E5449',
+            forest: '#2D5A3C',
+            sage: '#4A7C59',
+            sageLight: '#E6EFE8',
+            pmNavy: '#162A56',
+            goldAccent: '#B58938',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            serifBody: ['"Lora"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'sans-serif'],
+          },
+          boxShadow: {
+            book: '0 22px 50px -12px rgba(44, 38, 33, 0.22), 0 4px 16px -4px rgba(44, 38, 33, 0.1)',
+            page: 'inset 14px 0 24px -14px rgba(44, 38, 33, 0.14), 0 2px 8px rgba(44, 38, 33, 0.06)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Tekstur kertas klasik & animasi membalik halaman */
+    body {
+      background-color: #EAE2D3;
+      background-image: 
+        radial-gradient(rgba(45, 90, 60, 0.07) 1px, transparent 1px),
+        radial-gradient(rgba(181, 137, 56, 0.06) 1px, #EAE2D3 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #2C2621;
+      overflow-x: hidden;
+    }
+
+    .paper-texture {
+      background-color: #FAF6EE;
+      background-image: linear-gradient(to right, rgba(44, 38, 33, 0.045) 0%, rgba(250, 246, 238, 0) 4%, rgba(250, 246, 238, 0) 96%, rgba(44, 38, 33, 0.03) 100%);
+    }
+
+    /* Animasi membalik halaman */
+    @keyframes flipNext {
+      0% {
+        opacity: 0;
+        transform: perspective(1600px) rotateY(-12deg) translateX(18px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1600px) rotateY(0deg) translateX(0) scale(1);
+      }
+    }
+
+    @keyframes flipPrev {
+      0% {
+        opacity: 0;
+        transform: perspective(1600px) rotateY(12deg) translateX(-18px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1600px) rotateY(0deg) translateX(0) scale(1);
+      }
+    }
+
+    .animate-flip-next {
+      animation: flipNext 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: left center;
+    }
+
+    .animate-flip-prev {
+      animation: flipPrev 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: right center;
+    }
+
+    /* Drop cap untuk awal paragraf buku cerita */
+    .drop-cap::first-letter {
+      float: left;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 3.4rem;
+      line-height: 0.82;
+      padding-top: 4px;
+      padding-right: 10px;
+      padding-left: 2px;
+      color: #2D5A3C;
+      font-weight: 700;
+    }
+
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1E9D8;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5B79E;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4A7C59;
+    }
+
+    /* Efek lipatan tengah buku pada layar besar */
+    @media (min-width: 1024px) {
+      .book-spine-shadow {
+        position: relative;
+      }
+      .book-spine-shadow::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 32px;
+        transform: translateX(-50%);
+        background: linear-gradient(90deg, rgba(44,38,33,0) 0%, rgba(44,38,33,0.06) 45%, rgba(44,38,33,0.12) 50%, rgba(44,38,33,0.06) 55%, rgba(44,38,33,0) 100%);
+        pointer-events: none;
+        z-index: 10;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between font-sans selection:bg-forest selection:text-paper">
+
+  <!-- Top Header Branding Prudent Media 04 -->
+  <header class="w-full bg-paper/95 backdrop-blur-md border-b border-paperBorder sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Identity: Logo PM04 & Nama Prudent Media 04 -->
+      <button onclick="goToPage(0)" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-pmNavy flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0">
+          <span class="text-white font-sans font-extrabold text-xs tracking-tight">PM04</span>
+        </div>
+        <div>
+          <div class="font-sans font-bold text-ink text-sm sm:text-base leading-tight tracking-tight group-hover:text-pmNavy transition-colors">
+            Prudent Media 04
+          </div>
+          <div class="text-[11px] sm:text-xs text-inkMuted font-medium">
+            Storybook Botani &amp; Tanaman Herbal
+          </div>
+        </div>
+      </button>
+
+      <!-- Kontrol Navigasi Cepat & Mode Baca -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Indikator Halaman -->
+        <div class="hidden md:flex items-center gap-2 bg-paperDark px-3 py-1.5 rounded-full border border-paperBorder text-xs font-medium text-inkMuted">
+          <span id="headerChapterBadge" class="text-forest font-semibold">Sampul Buku</span>
+          <span>•</span>
+          <span id="headerPageCounter">Hal. 1 / 8</span>
+        </div>
+
+        <!-- Tombol Daftar Isi -->
+        <button onclick="toggleTocModal(true)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-paperDark hover:bg-sageLight text-ink hover:text-forest border border-paperBorder text-xs sm:text-sm font-medium transition-colors">
+          <svg class="w-4 h-4 text-forest" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Daftar Isi</span>
+        </button>
+
+        <!-- Tombol Layar Penuh / Nyaman Baca -->
+        <button id="fullscreenBtn" onclick="toggleFocusMode()" title="Mode Nyaman Baca" class="p-2 rounded-xl bg-paperDark hover:bg-sageLight text-ink hover:text-forest border border-paperBorder transition-colors">
+          <svg id="expandIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <svg id="compressIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar Bacaan -->
+    <div class="w-full h-1 bg-paperDark">
+      <div id="readingProgressBar" class="h-full bg-gradient-to-r from-forest via-sage to-goldAccent transition-all duration-500" style="width: 12.5%"></div>
+    </div>
+  </header>
+
+  <!-- Main Storybook Stage -->
+  <main id="storybookMain" class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 flex flex-col justify-center">
+    
+    <!-- Kontainer Buku Utama -->
+    <div class="relative w-full rounded-2xl sm:rounded-3xl shadow-book border border-paperBorder bg-paperDark p-1.5 sm:p-2.5">
+      
+      <!-- Bingkai Halaman Kertas -->
+      <div id="bookPageContainer" class="paper-texture rounded-xl sm:rounded-2xl border border-paperBorder/80 min-h-[560px] sm:min-h-[620px] flex flex-col justify-between overflow-hidden relative">
+        <!-- Konten Dinamis Halaman di-render oleh JavaScript -->
+        <div id="pageContent" class="flex-1 flex flex-col"></div>
+
+        <!-- Bar Navigasi Bawah di Dalam Buku -->
+        <div class="px-4 sm:px-8 py-3.5 bg-paperDark/60 border-t border-paperBorder flex items-center justify-between gap-2">
+          <button id="prevBtn" onclick="prevPage()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl border border-paperBorder bg-paper hover:bg-sageLight text-ink hover:text-forest disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Sebelumnya</span>
+          </button>
+
+          <!-- Indikator Titik Halaman -->
+          <div class="flex items-center gap-1.5 sm:gap-2" id="pageDots"></div>
+
+          <button id="nextBtn" onclick="nextPage()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-forest hover:bg-sage text-white disabled:opacity-40 disabled:pointer-events-none text-xs sm:text-sm font-semibold transition-all shadow-sm">
+            <span id="nextBtnText">Selanjutnya</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Petunjuk Keyboard / Sentuhan -->
+    <p class="text-center text-xs text-inkMuted mt-3 hidden sm:block">
+      Gunakan tombol <kbd class="px-1.5 py-0.5 bg-paper border border-paperBorder rounded text-[11px] font-mono">←</kbd> dan <kbd class="px-1.5 py-0.5 bg-paper border border-paperBorder rounded text-[11px] font-mono">→</kbd> pada keyboard atau klik tombol navigasi untuk membalik halaman buku.
+    </p>
+  </main>
+
+  <!-- Footer Resmi Prudent Media 04 -->
+  <footer id="mainFooter" class="w-full bg-paper border-t border-paperBorder py-5 px-4 sm:px-6 mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-pmNavy flex items-center justify-center shadow-sm shrink-0">
+          <span class="text-white font-sans font-extrabold text-[11px] tracking-tight">PM04</span>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-ink leading-tight">Prudent Media 04</p>
+          <p class="text-xs text-inkMuted">Penerbit Digital Ensiklopedia Botani &amp; Herbal Nusantara</p>
+        </div>
+      </div>
+      <div class="text-xs text-inkMuted text-center sm:text-right">
+        &copy; 2026 Prudent Media 04. Disusun untuk edukasi pengenalan tanaman obat tradisional Indonesia.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Daftar Isi (Table of Contents) -->
+  <div id="tocModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/50 backdrop-blur-sm">
+    <div class="bg-paper border-2 border-paperBorder rounded-2xl max-w-xl w-full p-5 sm:p-7 shadow-2xl relative max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-paperBorder">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-pmNavy flex items-center justify-center">
+            <span class="text-white font-bold text-[10px]">PM04</span>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-xl sm:text-2xl text-ink leading-none">Daftar Isi Storybook</h3>
+            <p class="text-xs text-inkMuted mt-0.5">Pilih bab untuk langsung membuka halaman</p>
+          </div>
+        </div>
+        <button onclick="toggleTocModal(false)" class="p-2 rounded-xl hover:bg-paperDark text-inkMuted hover:text-ink transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="tocList" class="mt-4 space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA & KONTEN STORYBOOK BOTANI (COCOR BEBEK & MENIRAN)
+    // =========================================================================
+    const storybookPages = [
+      {
+        id: 'cover',
+        badge: 'Sampul Buku',
+        title: 'Kisah & Khasiat Tanaman Herbal Nusantara',
+        subtitle: 'Cocor Bebek & Meniran',
+        type: 'cover'
+      },
+      {
+        id: 'cocor-bab-1',
+        badge: 'Cocor Bebek • Bab 1',
+        title: 'Sang Penyimpan Air yang Tangguh',
+        subtitle: 'Pengenalan & Morfologi Cocor Bebek (Kalanchoe pinnata)',
+        plant: 'cocor',
+        chapterNum: 'BAB I',
+        type: 'morphology',
+        storyIntro: 'Di sudut pekarangan rumah yang hangat hingga tepian berbatu yang kering, tumbuh sejenis tanaman sukulen berdaun tebal yang menyimpan keajaiban alam. Masyarakat Nusantara mengenalnya sebagai Cocor Bebek—tanaman yang tidak pernah menyerah pada musim kemarau.',
+        storyDetail: 'Keunikan terbesarnya terletak pada lekukan-lekukan di tepi daunnya. Dari sanalah tunas-tunas mungil lengkap dengan akar halus dapat tumbuh mandiri bahkan sebelum daun induknya jatuh menyentuh tanah. Karena kemampuan perkembangbiakan vegetatif alami inilah, ia dijuluki "Miracle Leaf" atau Daun Kehidupan.',
+        taxonomy: [
+          { label: 'Nama Ilmiah', value: 'Kalanchoe pinnata (Lam.) Pers.' },
+          { label: 'Famili', value: 'Crassulaceae (Suku Cocor-bebekan)' },
+          { label: 'Nama Daerah', value: 'Cocor Bebek (Jawa), Buntiris (Sunda), Daun Sejuk (Melayu), Tuju Dengen (Bugis)' },
+          { label: 'Habitat Alami', value: 'Dataran rendah hingga 1.000 mdpl, menyukai tempat cukup sinar matahari dan tanah berdrainase baik.' }
+        ],
+        anatomyParts: [
+          {
+            name: 'Daun Sukulen Berair',
+            desc: 'Bentuk lonjong memanjang dengan tepi beringgit, berdaging tebal, berwarna hijau muda keabu-abuan, dan kaya cadangan air.'
+          },
+          {
+            name: 'Tunas Adventif Tepi Daun',
+            desc: 'Tunas anakan muncul di setiap lekukan tepi daun lengkap dengan bakal akar untuk tumbuh menjadi individu baru.'
+          },
+          {
+            name: 'Batang Lunak Segi Empat',
+            desc: 'Batang tegak beruas-ruas, lunak namun kokoh menyimpan cadangan air, berwarna hijau dengan semburat ungu kemerahan.'
+          }
+        ]
+      },
+      {
+        id: 'cocor-bab-2',
+        badge: 'Cocor Bebek • Bab 2',
+        title: 'Kandungan Senyawa & Khasiat Herbal',
+        subtitle: 'Apotek Hidup Penyejuk Demam & Penyembuh Luka',
+        plant: 'cocor',
+        chapterNum: 'BAB II',
+        type: 'benefits',
+        narrative: 'Di balik daunnya yang dingin saat disentuh, tersimpan beragam fitokimia alami yang telah diwariskan secara turun-temurun sebagai pertolongan pertama keluarga.',
+        compounds: [
+          { name: 'Flavonoid & Quercetin', role: 'Antioksidan kuat & antiradang alami' },
+          { name: 'Bufadienolida', role: 'Senyawa bioaktif pendukung pemulihan jaringan' },
+          { name: 'Tanin & Saponin', role: 'Antiseptik alami pencegah infeksi luka luar' },
+          { name: 'Asam Malat & Vitamin C', role: 'Menyejukkan suhu tubuh & regenerasi sel' }
+        ],
+        benefits: [
+          {
+            id: 'demam',
+            title: 'Kompres Penurun Demam Alami',
+            icon: '❄️',
+            summary: 'Sifat dingin (sejuk) dari cairan daun cocor bebek membantu menyerap panas berlebih pada tubuh.',
+            detail: 'Tumbukan atau remasan daun segar yang ditempelkan pada dahi memberikan efek dingin yang menenangkan bagi anak-anak maupun orang dewasa saat demam ringan.'
+          },
+          {
+            id: 'luka',
+            title: 'Mempercepat Pemulihan Luka & Memar',
+            icon: '🌿',
+            summary: 'Kandungan tanin dan flavonoid membantu menghentikan perdarahan ringan dan meredakan bengkak.',
+            detail: 'Digunakan secara topikal (obat luar) untuk luka gores ringan, memar akibat benturan, bisul, serta gigitan serangga agar tidak meradang.'
+          },
+          {
+            id: 'radang',
+            title: 'Meredakan Radang Tenggorokan & Amandel',
+            icon: '💧',
+            summary: 'Sifat anti-inflamasi alami membantu menenangkan iritasi pada selaput lendir tenggorokan.',
+            detail: 'Air perasan daun atau rebusan ringan sering dimanfaatkan sebagai obat kumur tradisional untuk mengurangi rasa nyeri saat menelan.'
+          },
+          {
+            id: 'antioksidan',
+            title: 'Perlindungan Antioksidan Seluler',
+            icon: '✨',
+            summary: 'Menangkal radikal bebas berkat kandungan polifenol dan vitamin C alami.',
+            detail: 'Mendukung perlindungan jaringan tubuh dari stres oksidatif dan membantu menjaga kebugaran secara alami.'
+          }
+        ]
+      },
+      {
+        id: 'cocor-bab-3',
+        badge: 'Cocor Bebek • Bab 3',
+        title: 'Cara Pengolahan & Budidaya Mudah',
+        subtitle: 'Panduan Praktis Pemanfaatan dan Perbanyakan Tunas',
+        plant: 'cocor',
+        chapterNum: 'BAB III',
+        type: 'preparation',
+        recipes: [
+          {
+            title: '1. Kompres Daun Tumbuk (Pemakaian Luar)',
+            badge: 'Untuk Demam, Memar & Bisul',
+            steps: [
+              'Petik 3–5 lembar daun cocor bebek yang segar dan tebal, lalu cuci bersih dengan air mengalir.',
+              'Tumbuk atau memarkan daun hingga keluar cairan kentalnya (jangan terlalu hancur menjadi bubur encer).',
+              'Tempelkan pada dahi (untuk demam) atau area kulit yang memar/bengkak, lalu balut lembut dengan kain bersih selama 20–30 menit.'
+            ]
+          },
+          {
+            title: '2. Obat Kumur Alami (Radang Mulut/Tenggorokan)',
+            badge: 'Pemakaian Kumur',
+            steps: [
+              'Siapkan 4 lembar daun cocor bebek segar yang sudah dicuci bersih.',
+              'Rebus dengan 2 gelas air hingga tersisa 1 gelas, lalu saring dan biarkan hingga hangat kuku.',
+              'Gunakan untuk berkumur selama 30 detik, 2 kali sehari (tidak perlu ditelan).'
+            ]
+          }
+        ],
+        cultivation: {
+          title: 'Cara Menanam Lewat Tunas Daun',
+          tips: [
+            'Letakkan sehelai daun cocor bebek tua di atas permukaan tanah gembur yang lembap tanpa perlu menguburnya dalam-dalam.',
+            'Dalam 7–14 hari, tunas-tunas mungil akan muncul di lekukan tepi daun dan menancapkan akarnya ke tanah.',
+            'Siram secukupnya 2–3 kali seminggu; hindari genangan air agar batang tidak membusuk.'
+          ]
+        },
+        caution: 'Catatan Keamanan: Cocor bebek lebih diutamakan untuk pemakaian luar (topikal). Konsumsi dalam jumlah besar tidak dianjurkan bagi ibu hamil atau penderita gangguan irama jantung.'
+      },
+      {
+        id: 'meniran-bab-4',
+        badge: 'Meniran • Bab 4',
+        title: 'Si Kecil Berbuah di Bawah Daun',
+        subtitle: 'Pengenalan & Morfologi Meniran (Phyllanthus niruri)',
+        plant: 'meniran',
+        chapterNum: 'BAB IV',
+        type: 'morphology',
+        storyIntro: 'Sering kali orang melewatinya begitu saja karena menyangkanya rumput liar biasa di sela-sela paving atau pematang kebun. Namun, bila Anda menunduk dan membalik ranting halusnya, tersembunyi ciri khas yang menakjubkan.',
+        storyDetail: 'Di sepanjang bagian bawah tangkai daunnya yang majemuk, berderet rapi buah-buah bulat kecil menyerupai butiran mutiara hijau. Dari sanalah nama ilmiahnya berasal—Phyllanthus berarti "bunga daun", karena bunga dan buahnya tampak tumbuh langsung di bawah deretan daun mungilnya.',
+        taxonomy: [
+          { label: 'Nama Ilmiah', value: 'Phyllanthus niruri L.' },
+          { label: 'Famili', value: 'Phyllanthaceae' },
+          { label: 'Nama Daerah', value: 'Meniran (Jawa/Sunda), Memeniran (Sunda), Dukong Anak (Melayu), Gosau Ma Dungi (Ternate)' },
+          { label: 'Habitat Alami', value: 'Tumbuh liar di tempat lembap, pinggir saluran air, ladang, dan pekarangan hingga 1.000 mdpl.' }
+        ],
+        anatomyParts: [
+          {
+            name: 'Daun Majemuk Bersirip Genap',
+            desc: 'Anak daun berukuran kecil (5–10 mm), berbentuk bundar telur tumpul, tersusun berseling rapi dalam dua baris.'
+          },
+          {
+            name: 'Buah Kotak Bulat di Bawah Daun',
+            desc: 'Buah licin berbentuk bulat pipih berdiameter ±2 mm, menggantung berderet rapi di bawah ibu tangkai daun.'
+          },
+          {
+            name: 'Batang Bulat Bercabang Banyak',
+            desc: 'Tinggi tanaman 30–70 cm, batang bulat masif berwarna hijau pucat atau kemerahan, tidak berambut.'
+          }
+        ]
+      },
+      {
+        id: 'meniran-bab-5',
+        badge: 'Meniran • Bab 5',
+        title: 'Penjaga Imunitas & Peluruh Batu Ginjal',
+        subtitle: 'Khasiat Fitofarmaka Kebanggaan Herbal Indonesia',
+        plant: 'meniran',
+        chapterNum: 'BAB V',
+        type: 'benefits',
+        narrative: 'Meniran bukan sekadar jamu rakyat—ekstraknya telah diteliti secara luas hingga diakui sebagai salah satu bahan baku Fitofarmaka di Indonesia untuk meningkatkan sistem kekebalan tubuh.',
+        compounds: [
+          { name: 'Filantin & Hipofilantin', role: 'Senyawa lignan utama pelindung sel hati (hepatoprotektor)' },
+          { name: 'Flavonoid & Quercetin', role: 'Imunomodulator pengatur respon kekebalan tubuh' },
+          { name: 'Kalium & Alkaloid', role: 'Diuretik alami & penghambat kristalisasi kalsium oksalat' },
+          { name: 'Tanin & Asam Galat', role: 'Antimikroba dan pereda peradangan saluran kemih' }
+        ],
+        benefits: [
+          {
+            id: 'imun',
+            title: 'Imunomodulator Alami (Daya Tahan Tubuh)',
+            icon: '🛡️',
+            summary: 'Merangsang aktivitas sel-sel imun tubuh agar lebih sigap melawan infeksi virus dan bakteri.',
+            detail: 'Meniran membantu menyeimbangkan sistem imun—meningkatkan pertahanan saat tubuh lemah sekaligus meredakan reaksi peradangan berlebih.'
+          },
+          {
+            id: 'ginjal',
+            title: 'Peluruh Batu Ginjal (Chanca Piedra)',
+            icon: '💎',
+            summary: 'Dikenal secara global sebagai "Pemecah Batu" karena kemampuannya mencegah pembentukan kristal.',
+            detail: 'Kandungan kalium dan senyawa aktifnya membantu melancarkan buang air kecil (diuretik) serta menghambat pengikatan kalsium oksalat di saluran kemih.'
+          },
+          {
+            id: 'hati',
+            title: 'Pelindung Fungsi Hati (Hepatoprotektor)',
+            icon: '🌱',
+            summary: 'Senyawa filantin dan hipofilantin melindungi sel-sel hati dari kerusakan akibat toksin.',
+            detail: 'Membantu proses detoksifikasi alami tubuh dan mendukung pemulihan kesehatan organ hati secara bertahap.'
+          },
+          {
+            id: 'demam-meniran',
+            title: 'Penurun Demam & Pereda Nyeri Sendi',
+            icon: '🍵',
+            summary: 'Membantu meredakan demam dan mengurangi penumpukan asam urat melalui efek diuretik.',
+            detail: 'Rebusan seluruh bagian herba meniran membantu mengeluarkan kelebihan asam urat melalui urin sehingga sendi terasa lebih ringan.'
+          }
+        ]
+      },
+      {
+        id: 'meniran-bab-6',
+        badge: 'Meniran • Bab 6',
+        title: 'Cara Pengolahan & Perhatian Penggunaan',
+        subtitle: 'Meracik Seduhan Herba Meniran dengan Bijak',
+        plant: 'meniran',
+        chapterNum: 'BAB VI',
+        type: 'preparation',
+        recipes: [
+          {
+            title: '1. Rebusan Herba Meniran Segar / Kering',
+            badge: 'Untuk Daya Tahan Tubuh & Kesehatan Ginjal',
+            steps: [
+              'Cabut seluruh bagian tanaman meniran (akar, batang, daun, dan buahnya), lalu cuci hingga bersih dari tanah.',
+              'Gunakan sekitar 15–20 gram meniran segar (atau 10 gram kering), rebus dalam 3 gelas air (±600 ml) dengan api kecil.',
+              'Biarkan mendidih hingga air menyusut menjadi 1,5 gelas. Saring, biarkan hangat, dan minum 2 kali sehari masing-masing ¾ gelas.'
+            ]
+          },
+          {
+            title: '2. Teh Celup / Seduhan Meniran Kering',
+            badge: 'Praktis Harian',
+            steps: [
+              'Keringkan herba meniran di tempat teduh berangin hingga kering sempurna (tidak dijemur terik langsung agar zat aktif terjaga).',
+              'Seduh 1 sendok makan herba kering dengan 250 ml air panas selama 10 menit, tambahkan sedikit madu bila suka.'
+            ]
+          }
+        ],
+        cultivation: {
+          title: 'Tips Mengenali Meniran Asli vs Keji Beling / Putri Malu',
+          tips: [
+            'Pastikan melihat deretan butiran buah kecil bulat di bagian bawah tangkai daun—ini ciri paling khas meniran.',
+            'Daun meniran tidak mengatup saat disentuh (berbeda dengan putri malu yang berduri dan peka sentuhan).',
+            'Petik tanaman dari area yang bebas pestisida dan jauh dari pinggir jalan raya berdebu.'
+          ]
+        },
+        caution: 'Perhatian Penggunaan: Hindari konsumsi jangka panjang tanpa jeda (maksimal 2 minggu berturut-turut, lalu jeda 1 minggu). Tidak disarankan bagi ibu hamil, ibu menyusui, serta pasien yang mengonsumsi obat pengencer darah atau penurun gula darah tanpa konsultasi dokter.'
+      },
+      {
+        id: 'closing',
+        badge: 'Penutup & Kuis',
+        title: 'Perbandingan & Kuis Interaktif',
+        subtitle: 'Uji Pemahamanmu Tentang Cocor Bebek & Meniran',
+        type: 'closing'
+      }
+    ];
+
+    // Data Kuis Interaktif Mini
+    const quizQuestions = [
+      {
+        question: 'Bagian manakah dari tanaman Cocor Bebek yang dapat menumbuhkan tunas individu baru secara alami?',
+        options: [
+          'Ujung akar tunggang',
+          'Lekukan pada tepi daunnya',
+          'Kelopak bunga yang gugur'
+        ],
+        correct: 1,
+        explanation: 'Tepat sekali! Cocor bebek memiliki tunas adventif pada lekukan tepi daunnya yang dapat tumbuh menjadi tanaman baru.'
+      },
+      {
+        question: 'Apa ciri morfologi paling khas yang membedakan tanaman Meniran (Phyllanthus niruri) dari gulma lain?',
+        options: [
+          'Buah bulat kecil berderet rapi di bawah tangkai daun',
+          'Daun tebal berdaging dan menyimpan banyak air',
+          'Batang berduri tajam dan daun mengatup saat disentuh'
+        ],
+        correct: 0,
+        explanation: 'Benar! Meniran memiliki deretan buah kotak bulat kecil menyerupai butiran mutiara di bawah ibu tangkai daunnya.'
+      },
+      {
+        question: 'Senyawa aktif utama pada Meniran yang berperan melindungi fungsi hati (hepatoprotektor) adalah...',
+        options: [
+          'Asam malat dan bufadienolida',
+          'Filantin dan hipofilantin',
+          'Kafein dan teobromin'
+        ],
+        correct: 1,
+        explanation: 'Luar biasa! Filantin dan hipofilantin adalah senyawa lignan khas pada meniran yang melindungi sel-sel hati.'
+      }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    let currentPageIndex = 0;
+    let flipDirection = 'next';
+    let selectedBenefitIndex = 0;
+    let quizState = {
+      currentQ: 0,
+      score: 0,
+      answered: false,
+      selectedOption: null,
+      finished: false
+    };
+    let isFocusMode = false;
+
+    // =========================================================================
+    // ILUSTRASI SVG BOTANI CUSTOM (ESTETIK & DETAIL)
+    // =========================================================================
+    function getCocorBebekSVG(compact = false) {
+      const sizeClass = compact ? 'w-36 h-36 sm:w-44 sm:h-44' : 'w-52 h-52 sm:w-64 sm:h-64';
+      return `
+        <svg viewBox="0 0 260 260" class="${sizeClass} mx-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lingkaran Latar Botani Hangat -->
+          <circle cx="130" cy="130" r="112" fill="#E6EFE8" stroke="#C5D8C9" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="130" cy="130" r="94" fill="#F4F8F5"/>
+          
+          <!-- Batang Utama -->
+          <path d="M130 225 C128 185, 132 145, 130 95" stroke="#4A7C59" stroke-width="6" stroke-linecap="round"/>
+          <path d="M130 225 C128 185, 132 145, 130 95" stroke="#2D5A3C" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 8"/>
+
+          <!-- Daun Kiri Bawah (Sukulen Tebal dengan Tepi Beringgit) -->
+          <path d="M129 175 C95 182, 54 162, 48 134 C44 114, 66 102, 92 115 C112 125, 124 150, 129 175 Z" fill="#639A73" stroke="#2D5A3C" stroke-width="2.5"/>
+          <!-- Tulang Daun Kiri Bawah -->
+          <path d="M126 172 C100 158, 76 144, 56 132" stroke="#D7E8DC" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M98 156 L86 140 M82 147 L72 132 M106 161 L96 170" stroke="#D7E8DC" stroke-width="1.2" stroke-linecap="round"/>
+          <!-- Tunas Adventif di Tepi Daun Kiri -->
+          <g transform="translate(52, 114)">
+            <circle cx="0" cy="0" r="4" fill="#A3C99A" stroke="#2D5A3C" stroke-width="1.2"/>
+            <path d="M-2 -2 C-6 -8, -10 -5, -4 0 M2 -2 C6 -8, 10 -5, 4 0" fill="#82B778" stroke="#2D5A3C" stroke-width="1"/>
+            <path d="M0 4 L-2 10 M0 4 L2 10" stroke="#B58938" stroke-width="1" stroke-linecap="round"/>
+          </g>
+
+          <!-- Daun Kanan Bawah -->
+          <path d="M131 168 C165 174, 206 154, 212 126 C216 106, 194 94, 168 107 C148 117, 136 142, 131 168 Z" fill="#528963" stroke="#2D5A3C" stroke-width="2.5"/>
+          <path d="M134 165 C160 150, 184 136, 204 124" stroke="#D7E8DC" stroke-width="1.8" stroke-linecap="round"/>
+          <!-- Tunas Adventif di Tepi Daun Kanan -->
+          <g transform="translate(208, 106)">
+            <circle cx="0" cy="0" r="4" fill="#A3C99A" stroke="#2D5A3C" stroke-width="1.2"/>
+            <path d="M-2 -2 C-6 -8, -10 -5, -4 0 M2 -2 C6 -8, 10 -5, 4 0" fill="#82B778" stroke="#2D5A3C" stroke-width="1"/>
+            <path d="M0 4 L-2 10 M0 4 L2 10" stroke="#B58938" stroke-width="1" stroke-linecap="round"/>
+          </g>
+
+          <!-- Daun Tengah Atas (Tegak Sukulen) -->
+          <path d="M130 125 C106 105, 104 62, 130 42 C156 62, 154 105, 130 125 Z" fill="#74AB83" stroke="#2D5A3C" stroke-width="2.5"/>
+          <path d="M130 122 L130 52" stroke="#E6EFE8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M130 96 L118 82 M130 82 L142 68 M130 108 L141 96" stroke="#E6EFE8" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- Tunas Adventif Puncak -->
+          <g transform="translate(110, 66)">
+            <circle cx="0" cy="0" r="3.5" fill="#B58938"/>
+            <path d="M-2 -1 C-7 -6, -9 -2, -3 1 M1 -2 C4 -8, 8 -5, 3 0" fill="#82B778" stroke="#2D5A3C" stroke-width="1"/>
+          </g>
+
+          <!-- Label Kecil Estetik -->
+          <rect x="76" y="218" width="108" height="22" rx="11" fill="#2D5A3C"/>
+          <text x="130" y="232" text-anchor="middle" fill="#FAF6EE" font-family="Lora, serif" font-style="italic" font-size="10.5">Kalanchoe pinnata</text>
+        </svg>
+      `;
+    }
+
+    function getMeniranSVG(compact = false) {
+      const sizeClass = compact ? 'w-36 h-36 sm:w-44 sm:h-44' : 'w-52 h-52 sm:w-64 sm:h-64';
+      return `
+        <svg viewBox="0 0 260 260" class="${sizeClass} mx-auto drop-shadow-sm" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Lingkaran Latar Botani -->
+          <circle cx="130" cy="130" r="112" fill="#F2ECE0" stroke="#DFD3BC" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="130" cy="130" r="94" fill="#FAF6EE"/>
+
+          <!-- Batang Utama Tegak Ramping -->
+          <path d="M130 224 C131 175, 128 115, 130 46" stroke="#3F6E4E" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Tangkai Daun Majemuk Kiri -->
+          <path d="M130 165 C102 152, 74 142, 48 138" stroke="#4A7C59" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Anak Daun Kiri & Buah Bulat Khas di Bawah Tangkai -->
+          <g>
+            <ellipse cx="110" cy="150" rx="10" ry="5.5" transform="rotate(-18 110 150)" fill="#5E946E" stroke="#2D5A3C" stroke-width="1.3"/>
+            <ellipse cx="90" cy="143" rx="10" ry="5.5" transform="rotate(-15 90 143)" fill="#6FA47F" stroke="#2D5A3C" stroke-width="1.3"/>
+            <ellipse cx="70" cy="137" rx="9.5" ry="5" transform="rotate(-12 70 137)" fill="#5E946E" stroke="#2D5A3C" stroke-width="1.3"/>
+            <ellipse cx="52" cy="133" rx="8" ry="4.5" transform="rotate(-10 52 133)" fill="#7EB38E" stroke="#2D5A3C" stroke-width="1.3"/>
+            <!-- Buah Bulat Kecil Berderet di Bawah Tangkai -->
+            <circle cx="108" cy="161" r="3.4" fill="#B58938" stroke="#2C2621" stroke-width="0.9"/>
+            <circle cx="91" cy="154" r="3.4" fill="#C79B46" stroke="#2C2621" stroke-width="0.9"/>
+            <circle cx="74" cy="148" r="3.2" fill="#B58938" stroke="#2C2621" stroke-width="0.9"/>
+            <circle cx="58" cy="144" r="2.8" fill="#C79B46" stroke="#2C2621" stroke-width="0.9"/>
+          </g>
+
+          <!-- Tangkai Daun Majemuk Kanan -->
+          <path d="M130 132 C158 118, 186 108, 212 104" stroke="#4A7C59" stroke-width="2.2" stroke-linecap="round"/>
+          <g>
+            <ellipse cx="150" cy="117" rx="10" ry="5.5" transform="rotate(18 150 117)" fill="#5E946E" stroke="#2D5A3C" stroke-width="1.3"/>
+            <ellipse cx="170" cy="110" rx="10" ry="5.5" transform="rotate(15 170 110)" fill="#6FA47F" stroke="#2D5A3C" stroke-width="1.3"/>
+            <ellipse cx="190" cy="104" rx="9.5" ry="5" transform="rotate(12 190 104)" fill="#5E946E" stroke="#2D5A3C" stroke-width="1.3"/>
+            <ellipse cx="208" cy="100" rx="8" ry="4.5" transform="rotate(10 208 100)" fill="#7EB38E" stroke="#2D5A3C" stroke-width="1.3"/>
+            <!-- Buah Bulat Kecil di Bawah Tangkai -->
+            <circle cx="152" cy="128" r="3.4" fill="#B58938" stroke="#2C2621" stroke-width="0.9"/>
+            <circle cx="169" cy="121" r="3.4" fill="#C79B46" stroke="#2C2621" stroke-width="0.9"/>
+            <circle cx="186" cy="115" r="3.2" fill="#B58938" stroke="#2C2621" stroke-width="0.9"/>
+            <circle cx="202" cy="111" r="2.8" fill="#C79B46" stroke="#2C2621" stroke-width="0.9"/>
+          </g>
+
+          <!-- Tangkai Daun Atas Kiri -->
+          <path d="M130 92 C108 82, 86 74, 66 72" stroke="#4A7C59" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="112" cy="80" rx="9" ry="4.8" transform="rotate(-16 112 80)" fill="#6FA47F" stroke="#2D5A3C" stroke-width="1.2"/>
+          <ellipse cx="92" cy="73" rx="8.5" ry="4.5" transform="rotate(-12 92 73)" fill="#5E946E" stroke="#2D5A3C" stroke-width="1.2"/>
+          <ellipse cx="73" cy="68" rx="7.5" ry="4" transform="rotate(-8 73 68)" fill="#7EB38E" stroke="#2D5A3C" stroke-width="1.2"/>
+          <circle cx="110" cy="90" r="3" fill="#B58938" stroke="#2C2621" stroke-width="0.8"/>
+          <circle cx="92" cy="83" r="2.8" fill="#C79B46" stroke="#2C2621" stroke-width="0.8"/>
+
+          <!-- Pucuk Daun -->
+          <ellipse cx="130" cy="42" rx="6" ry="11" fill="#6FA47F" stroke="#2D5A3C" stroke-width="1.4"/>
+
+          <!-- Label Kecil Estetik -->
+          <rect x="76" y="218" width="108" height="22" rx="11" fill="#162A56"/>
+          <text x="130" y="232" text-anchor="middle" fill="#FAF6EE" font-family="Lora, serif" font-style="italic" font-size="10.5">Phyllanthus niruri</text>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // RENDERER SETIAP TIPE HALAMAN STORYBOOK
+    // =========================================================================
+    function renderCoverPage() {
+      return `
+        <div class="flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+          <!-- Ornamen Sudut Bingkai Klasik -->
+          <div class="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-goldAccent/50 rounded-tl-lg pointer-events-none"></div>
+          <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-goldAccent/50 rounded-tr-lg pointer-events-none"></div>
+          <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-goldAccent/50 rounded-bl-lg pointer-events-none"></div>
+          <div class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-goldAccent/50 rounded-br-lg pointer-events-none"></div>
+
+          <!-- Header Penerbit di Sampul -->
+          <div class="flex flex-col items-center text-center pt-2">
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-paperDark border border-paperBorder shadow-sm mb-5">
+              <span class="w-6 h-6 rounded-md bg-pmNavy text-white font-sans font-extrabold text-[10px] flex items-center justify-center">PM04</span>
+              <span class="text-xs font-bold tracking-wide text-pmNavy uppercase">Prudent Media 04</span>
+              <span class="text-paperBorder">|</span>
+              <span class="text-xs text-inkMuted font-medium">Seri Pustaka Herbal</span>
+            </div>
+
+            <h1 class="font-display font-bold text-3xl sm:text-5xl lg:text-[54px] text-ink leading-[1.12] max-w-3xl tracking-tight">
+              Kisah &amp; Khasiat Tanaman Herbal Nusantara:
+              <span class="block text-forest italic mt-1">Cocor Bebek &amp; Meniran</span>
+            </h1>
+
+            <p class="font-serifBody text-inkMuted text-sm sm:text-base max-w-2xl mt-4 leading-relaxed">
+              Menjelajahi keajaiban morfologi, senyawa penyembuh alami, serta kearifan peracikan dua tanaman apotek hidup kebanggaan bumi Indonesia dalam sajian buku cerita interaktif.
+            </p>
+          </div>
+
+          <!-- Ilustrasi Ganda Sampul Buku -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 items-center max-w-3xl mx-auto my-6 w-full">
+            <div onclick="goToPage(1)" class="cursor-pointer group bg-paperDark/60 hover:bg-sageLight/70 border border-paperBorder rounded-2xl p-4 text-center transition-all hover:-translate-y-1 shadow-sm">
+              ${getCocorBebekSVG(true)}
+              <div class="mt-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-forest">Bagian I (Bab 1–3)</span>
+                <h3 class="font-display font-bold text-xl text-ink group-hover:text-forest transition-colors">Cocor Bebek</h3>
+                <p class="text-xs text-inkMuted italic font-serifBody">Sang Penyimpan Air &amp; Penyejuk Alami</p>
+              </div>
+            </div>
+
+            <div onclick="goToPage(4)" class="cursor-pointer group bg-paperDark/60 hover:bg-sageLight/70 border border-paperBorder rounded-2xl p-4 text-center transition-all hover:-translate-y-1 shadow-sm">
+              ${getMeniranSVG(true)}
+              <div class="mt-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-pmNavy">Bagian II (Bab 4–6)</span>
+                <h3 class="font-display font-bold text-xl text-ink group-hover:text-pmNavy transition-colors">Meniran</h3>
+                <p class="text-xs text-inkMuted italic font-serifBody">Penjaga Imunitas &amp; Peluruh Batu Ginjal</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Sampul -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pb-2">
+            <button onclick="nextPage()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-forest hover:bg-sage text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2.5">
+              <span>Buka Buku Cerita</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </button>
+            <button onclick="toggleTocModal(true)" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-paperDark hover:bg-sageLight text-ink border border-paperBorder font-semibold text-sm transition-colors">
+              Lihat Daftar Isi
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMorphologyPage(page) {
+      const svgGraphic = page.plant === 'cocor' ? getCocorBebekSVG(false) : getMeniranSVG(false);
+      const accentColor = page.plant === 'cocor' ? 'text-forest' : 'text-pmNavy';
+      const badgeBg = page.plant === 'cocor' ? 'bg-sageLight text-forest border-sage/30' : 'bg-pmNavy/10 text-pmNavy border-pmNavy/20';
+
+      return `
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 book-spine-shadow">
+          <!-- Halaman Kiri: Narasi Cerita & Taksonomi -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-paperBorder/70">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${badgeBg}">${page.chapterNum} • Pengenalan</span>
+                <span class="text-xs font-serifBody italic text-inkMuted">Halaman ${currentPageIndex + 1}</span>
+              </div>
+
+              <h2 class="font-display font-bold text-2xl sm:text-4xl text-ink leading-tight">
+                ${page.title}
+              </h2>
+              <p class="font-serifBody italic text-sm text-inkMuted mt-1 mb-5">
+                ${page.subtitle}
+              </p>
+
+              <div class="space-y-4 font-serifBody text-sm sm:text-[15px] leading-relaxed text-ink/95">
+                <p class="drop-cap">${page.storyIntro}</p>
+                <p>${page.storyDetail}</p>
+              </div>
+            </div>
+
+            <!-- Kartu Klasifikasi Taksonomi -->
+            <div class="mt-6 bg-paperDark/80 border border-paperBorder rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-2 h-2 rounded-full bg-goldAccent"></span>
+                <h3 class="font-sans font-bold text-xs uppercase tracking-wider text-ink">Kartu Taksonomi Ilmiah</h3>
+              </div>
+              <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
+                ${page.taxonomy.map(item => `
+                  <div class="bg-paper/80 p-2.5 rounded-xl border border-paperBorder/60">
+                    <dt class="text-inkMuted font-medium">${item.label}</dt>
+                    <dd class="font-semibold text-ink mt-0.5 ${item.label === 'Nama Ilmiah' ? 'italic font-serifBody' : ''}">${item.value}</dd>
+                  </div>
+                `).join('')}
+              </dl>
+            </div>
+          </div>
+
+          <!-- Halaman Kanan: Ilustrasi Botani & Anatomi -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-paperDark/25">
+            <div class="text-center">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-inkMuted">Ilustrasi Botani &amp; Ciri Morfologi</span>
+              <div class="my-4">
+                ${svgGraphic}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <h4 class="font-display font-bold text-lg text-ink flex items-center gap-2">
+                <span class="${accentColor}">✦</span> Mengenal Bagian Tanaman
+              </h4>
+              ${page.anatomyParts.map((part, idx) => `
+                <div class="bg-paper border border-paperBorder rounded-xl p-3.5 shadow-sm">
+                  <div class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-forest text-white text-[11px] font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <h5 class="font-sans font-bold text-xs sm:text-sm text-ink">${part.name}</h5>
+                  </div>
+                  <p class="text-xs text-inkMuted mt-1.5 leading-relaxed pl-7">${part.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBenefitsPage(page) {
+      const activeBenefit = page.benefits[selectedBenefitIndex] || page.benefits[0];
+
+      return `
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 book-spine-shadow">
+          <!-- Halaman Kiri: Senyawa Aktif Fitokimia -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-paperBorder/70">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-sageLight text-forest border border-sage/30">${page.chapterNum} • Fitokimia &amp; Khasiat</span>
+                <span class="text-xs font-serifBody italic text-inkMuted">Halaman ${currentPageIndex + 1}</span>
+              </div>
+
+              <h2 class="font-display font-bold text-2xl sm:text-4xl text-ink leading-tight">
+                ${page.title}
+              </h2>
+              <p class="font-serifBody italic text-sm text-inkMuted mt-1 mb-4">
+                ${page.subtitle}
+              </p>
+
+              <p class="font-serifBody text-sm sm:text-[15px] leading-relaxed text-ink/90 mb-6">
+                ${page.narrative}
+              </p>
+
+              <h3 class="font-sans font-bold text-xs uppercase tracking-wider text-forest mb-3 flex items-center gap-2">
+                <span>🧪</span> Kandungan Senyawa Aktif Utama
+              </h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${page.compounds.map(comp => `
+                  <div class="bg-paperDark/70 border border-paperBorder rounded-xl p-3.5 hover:border-sage transition-colors">
+                    <div class="font-sans font-bold text-xs sm:text-sm text-ink">${comp.name}</div>
+                    <div class="text-xs text-inkMuted mt-1 leading-snug">${comp.role}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mt-6 p-3.5 rounded-xl bg-sageLight/70 border border-sage/30 text-xs text-forest flex items-center gap-2.5">
+              <span class="text-base">💡</span>
+              <span>Klik kartu khasiat di halaman sebelah untuk membaca mekanisme manfaatnya secara mendetail.</span>
+            </div>
+          </div>
+
+          <!-- Halaman Kanan: Eksplorasi Interaktif Khasiat Kesehatan -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-paperDark/25">
+            <div>
+              <h3 class="font-display font-bold text-2xl text-ink mb-3">
+                Khasiat Tradisional &amp; Modern
+              </h3>
+
+              <!-- Pilihan Tab/Kartu Khasiat -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+                ${page.benefits.map((b, i) => {
+                  const isSelected = i === selectedBenefitIndex;
+                  return `
+                    <button onclick="selectBenefit(${i})" class="text-left p-3 rounded-xl border transition-all flex items-start gap-2.5 ${isSelected ? 'bg-forest text-white border-forest shadow-md' : 'bg-paper hover:bg-sageLight/60 text-ink border-paperBorder'}">
+                      <span class="text-lg leading-none mt-0.5">${b.icon}</span>
+                      <span class="font-sans font-semibold text-xs leading-snug">${b.title}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Panel Detail Khasiat yang Dipilih -->
+            <div class="bg-paper border-2 border-sage/40 rounded-2xl p-5 sm:p-6 shadow-sm my-auto">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-sageLight flex items-center justify-center text-2xl shrink-0">
+                  ${activeBenefit.icon}
+                </div>
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-sage">Fokus Khasiat #${selectedBenefitIndex + 1}</span>
+                  <h4 class="font-display font-bold text-xl sm:text-2xl text-ink leading-tight">${activeBenefit.title}</h4>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-paperDark/60 border border-paperBorder/80 mb-3">
+                <p class="font-sans font-semibold text-xs sm:text-sm text-forest leading-relaxed">
+                  ${activeBenefit.summary}
+                </p>
+              </div>
+
+              <p class="font-serifBody text-sm text-ink/90 leading-relaxed">
+                ${activeBenefit.detail}
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPreparationPage(page) {
+      return `
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 book-spine-shadow">
+          <!-- Halaman Kiri: Panduan Resep & Peracikan -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-paperBorder/70">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-goldAccent/15 text-goldAccent border border-goldAccent/30">${page.chapterNum} • Panduan Praktis</span>
+                <span class="text-xs font-serifBody italic text-inkMuted">Halaman ${currentPageIndex + 1}</span>
+              </div>
+
+              <h2 class="font-display font-bold text-2xl sm:text-4xl text-ink leading-tight">
+                ${page.title}
+              </h2>
+              <p class="font-serifBody italic text-sm text-inkMuted mt-1 mb-5">
+                ${page.subtitle}
+              </p>
+
+              <div class="space-y-4">
+                ${page.recipes.map(recipe => `
+                  <div class="bg-paper border border-paperBorder rounded-2xl p-4 sm:p-5 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <h3 class="font-sans font-bold text-sm text-ink">${recipe.title}</h3>
+                      <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sageLight text-forest">${recipe.badge}</span>
+                    </div>
+                    <ol class="space-y-2 text-xs sm:text-[13px] text-ink/90 font-serifBody">
+                      ${recipe.steps.map((step, sIdx) => `
+                        <li class="flex items-start gap-2.5">
+                          <span class="w-5 h-5 rounded-full bg-paperDark border border-paperBorder text-ink font-sans font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${sIdx + 1}</span>
+                          <span class="leading-relaxed">${step}</span>
+                        </li>
+                      `).join('')}
+                    </ol>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Halaman Kanan: Budidaya / Identifikasi & Catatan Keamanan -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-paperDark/25">
+            <div>
+              <div class="bg-paper border border-paperBorder rounded-2xl p-5 sm:p-6 shadow-sm">
+                <div class="flex items-center gap-2.5 mb-3">
+                  <span class="w-8 h-8 rounded-xl bg-forest text-white flex items-center justify-center text-sm">🌱</span>
+                  <h3 class="font-display font-bold text-xl sm:text-2xl text-ink">${page.cultivation.title}</h3>
+                </div>
+                <ul class="space-y-3 mt-4">
+                  ${page.cultivation.tips.map(tip => `
+                    <li class="flex items-start gap-2.5 text-xs sm:text-sm text-ink/90 leading-relaxed">
+                      <span class="text-forest font-bold mt-0.5">✓</span>
+                      <span>${tip}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Kotak Perhatian / Keamanan Konsumsi -->
+            <div class="mt-6 bg-amber-50/90 border border-amber-300/80 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-start gap-3">
+                <span class="text-xl leading-none mt-0.5">⚠️</span>
+                <div>
+                  <h4 class="font-sans font-bold text-xs uppercase tracking-wider text-amber-900 mb-1">Catatan Bijak Herbal</h4>
+                  <p class="text-xs sm:text-[13px] text-amber-950/90 leading-relaxed">
+                    ${page.caution}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderClosingPage() {
+      const q = quizQuestions[quizState.currentQ];
+
+      return `
+        <div class="flex-1 grid grid-cols-1 lg:grid-cols-2 book-spine-shadow">
+          <!-- Halaman Kiri: Tabel Perbandingan Cocor Bebek vs Meniran -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-paperBorder/70">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-pmNavy/10 text-pmNavy border border-pmNavy/20">Ringkasan Komparatif</span>
+                <span class="text-xs font-serifBody italic text-inkMuted">Halaman ${currentPageIndex + 1}</span>
+              </div>
+
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-ink leading-tight mb-2">
+                Perbandingan Cocor Bebek &amp; Meniran
+              </h2>
+              <p class="text-xs sm:text-sm text-inkMuted mb-4">
+                Dua tanaman herbal Nusantara dengan karakter morfologi dan fokus khasiat yang saling melengkapi.
+              </p>
+
+              <div class="overflow-x-auto rounded-2xl border border-paperBorder bg-paper shadow-sm">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-paperDark border-b border-paperBorder">
+                      <th class="p-3 font-bold text-ink">Aspek</th>
+                      <th class="p-3 font-bold text-forest">Cocor Bebek</th>
+                      <th class="p-3 font-bold text-pmNavy">Meniran</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-paperBorder/70">
+                    <tr>
+                      <td class="p-3 font-semibold text-inkMuted">Nama Ilmiah</td>
+                      <td class="p-3 italic font-serifBody">Kalanchoe pinnata</td>
+                      <td class="p-3 italic font-serifBody">Phyllanthus niruri</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-inkMuted">Ciri Utama</td>
+                      <td class="p-3">Daun tebal berair, bertunas di tepi daun</td>
+                      <td class="p-3">Batang ramping, buah bulat kecil di bawah daun</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-inkMuted">Senyawa Khas</td>
+                      <td class="p-3">Bufadienolida, flavonoid, asam malat</td>
+                      <td class="p-3">Filantin, hipofilantin, kalium</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-inkMuted">Fokus Khasiat</td>
+                      <td class="p-3">Kompres demam, luka luar, memar, radang</td>
+                      <td class="p-3">Imunomodulator, batu ginjal, pelindung hati</td>
+                    </tr>
+                    <tr>
+                      <td class="p-3 font-semibold text-inkMuted">Cara Umum</td>
+                      <td class="p-3">Dominan pemakaian luar (tumbuk/kompres)</td>
+                      <td class="p-3">Dominan seduhan/rebusan herba diminum</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Penutup Penerbit -->
+            <div class="mt-5 pt-4 border-t border-paperBorder flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-pmNavy text-white font-bold text-[10px] flex items-center justify-center">PM04</div>
+                <div class="text-xs">
+                  <div class="font-bold text-ink">Prudent Media 04</div>
+                  <div class="text-inkMuted text-[11px]">Terima kasih telah membaca storybook ini</div>
+                </div>
+              </div>
+              <button onclick="goToPage(0)" class="px-3.5 py-2 rounded-xl bg-paperDark hover:bg-sageLight text-xs font-semibold text-ink border border-paperBorder transition-colors">
+                Kembali ke Sampul
+              </button>
+            </div>
+          </div>
+
+          <!-- Halaman Kanan: Kuis Interaktif Mini -->
+          <div class="p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-paperDark/25">
+            <div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-sageLight text-forest border border-sage/30">Kuis Interaktif Mini</span>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-ink mt-2.5">
+                Tebak Khasiat &amp; Ciri Tanaman
+              </h3>
+              <p class="text-xs sm:text-sm text-inkMuted mt-1 mb-5">
+                Jawab 3 pertanyaan singkat berikut untuk menguji wawasan botanimu!
+              </p>
+
+              ${quizState.finished ? `
+                <div class="bg-paper border-2 border-forest/30 rounded-2xl p-6 text-center shadow-sm">
+                  <div class="w-16 h-16 rounded-full bg-sageLight text-forest text-3xl flex items-center justify-center mx-auto mb-3">
+                    🏆
+                  </div>
+                  <h4 class="font-display font-bold text-2xl text-ink">Kuis Selesai!</h4>
+                  <p class="text-sm text-inkMuted mt-1">
+                    Skor kamu: <span class="font-bold text-forest text-base">${quizState.score} dari ${quizQuestions.length}</span> jawaban benar.
+                  </p>
+                  <p class="font-serifBody text-xs sm:text-sm text-ink/90 mt-3 leading-relaxed">
+                    ${quizState.score === quizQuestions.length 
+                      ? 'Sempurna! Kamu sudah sangat mengenal keajaiban Cocor Bebek dan Meniran.' 
+                      : 'Bagus sekali! Kamu dapat membalik kembali halaman bab sebelumnya untuk memperdalam pengetahuan herbalmu.'}
+                  </p>
+                  <button onclick="resetQuiz()" class="mt-5 px-5 py-2.5 rounded-xl bg-forest hover:bg-sage text-white text-xs sm:text-sm font-semibold transition-colors">
+                    Ulangi Kuis
+                  </button>
+                </div>
+              ` : `
+                <div class="bg-paper border border-paperBorder rounded-2xl p-5 shadow-sm">
+                  <div class="flex items-center justify-between text-xs font-semibold text-inkMuted mb-3">
+                    <span>Pertanyaan ${quizState.currentQ + 1} dari ${quizQuestions.length}</span>
+                    <span class="text-forest">Skor: ${quizState.score}</span>
+                  </div>
+
+                  <p class="font-serifBody font-semibold text-sm sm:text-base text-ink leading-relaxed mb-4">
+                    ${q.question}
+                  </p>
+
+                  <div class="space-y-2.5">
+                    ${q.options.map((opt, oIdx) => {
+                      let btnStyle = 'bg-paperDark/50 hover:bg-sageLight/60 border-paperBorder text-ink';
+                      if (quizState.answered) {
+                        if (oIdx === q.correct) {
+                          btnStyle = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-semibold';
+                        } else if (oIdx === quizState.selectedOption) {
+                          btnStyle = 'bg-rose-100 border-rose-400 text-rose-950';
+                        } else {
+                          btnStyle = 'bg-paperDark/30 border-paperBorder/60 text-inkMuted opacity-70';
+                        }
+                      }
+                      return `
+                        <button onclick="answerQuiz(${oIdx})" ${quizState.answered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition-all flex items-center gap-3 ${btnStyle}">
+                          <span class="w-6 h-6 rounded-full border border-current/30 flex items-center justify-center text-xs font-bold shrink-0">
+                            ${String.fromCharCode(65 + oIdx)}
+                          </span>
+                          <span>${opt}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+
+                  ${quizState.answered ? `
+                    <div class="mt-4 p-3.5 rounded-xl bg-sageLight/80 border border-sage/30 text-xs text-ink leading-relaxed">
+                      <p class="font-semibold text-forest mb-1">
+                        ${quizState.selectedOption === q.correct ? '✓ Jawaban Benar!' : '✗ Kurang Tepat'}
+                      </p>
+                      <p>${q.explanation}</p>
+                      <button onclick="nextQuizQuestion()" class="mt-3 px-4 py-2 rounded-lg bg-forest text-white font-semibold text-xs hover:bg-sage transition-colors">
+                        ${quizState.currentQ < quizQuestions.length - 1 ? 'Pertanyaan Berikutnya →' : 'Lihat Hasil Akhir'}
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // KONTROL RENDER & NAVIGASI HALAMAN
+    // =========================================================================
+    function renderCurrentPage() {
+      const page = storybookPages[currentPageIndex];
+      const container = document.getElementById('pageContent');
+
+      // Reset animasi flip
+      container.classList.remove('animate-flip-next', 'animate-flip-prev');
+      void container.offsetWidth; // Trigger reflow
+      container.classList.add(flipDirection === 'next' ? 'animate-flip-next' : 'animate-flip-prev');
+
+      // Render HTML sesuai tipe halaman
+      let html = '';
+      if (page.type === 'cover') html = renderCoverPage();
+      else if (page.type === 'morphology') html = renderMorphologyPage(page);
+      else if (page.type === 'benefits') html = renderBenefitsPage(page);
+      else if (page.type === 'preparation') html = renderPreparationPage(page);
+      else if (page.type === 'closing') html = renderClosingPage();
+
+      container.innerHTML = html;
+
+      // Update indikator header, progress bar, dan tombol navigasi
+      document.getElementById('headerChapterBadge').textContent = page.badge;
+      document.getElementById('headerPageCounter').textContent = `Hal. ${currentPageIndex + 1} / ${storybookPages.length}`;
+
+      const progressPct = ((currentPageIndex + 1) / storybookPages.length) * 100;
+      document.getElementById('readingProgressBar').style.width = `${progressPct}%`;
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const nextBtnText = document.getElementById('nextBtnText');
+
+      prevBtn.disabled = currentPageIndex === 0;
+      nextBtn.disabled = currentPageIndex === storybookPages.length - 1;
+      nextBtnText.textContent = currentPageIndex === 0 ? 'Mulai Baca' : (currentPageIndex === storybookPages.length - 1 ? 'Selesai' : 'Selanjutnya');
+
+      renderPageDots();
+      renderTocList();
+    }
+
+    function renderPageDots() {
+      const dotsContainer = document.getElementById('pageDots');
+      dotsContainer.innerHTML = storybookPages.map((p, idx) => {
+        const active = idx === currentPageIndex;
+        return `
+          <button onclick="goToPage(${idx})" title="${p.badge}: ${p.title}" class="h-2.5 rounded-full transition-all ${active ? 'w-7 bg-forest' : 'w-2.5 bg-paperBorder hover:bg-sage'}"></button>
+        `;
+      }).join('');
+    }
+
+    function renderTocList() {
+      const tocList = document.getElementById('tocList');
+      tocList.innerHTML = storybookPages.map((p, idx) => {
+        const active = idx === currentPageIndex;
+        return `
+          <button onclick="goToPage(${idx}); toggleTocModal(false);" class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${active ? 'bg-sageLight border-forest text-forest font-semibold' : 'bg-paperDark/40 hover:bg-paperDark border-paperBorder text-ink'}">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-bold ${active ? 'text-forest' : 'text-inkMuted'}">${p.badge}</div>
+              <div class="font-display font-bold text-lg leading-snug">${p.title}</div>
+            </div>
+            <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-paper border border-paperBorder text-inkMuted shrink-0">
+              Hal. ${idx + 1}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= storybookPages.length || index === currentPageIndex) return;
+      flipDirection = index > currentPageIndex ? 'next' : 'prev';
+      currentPageIndex = index;
+      selectedBenefitIndex = 0; // Reset tab khasiat saat pindah bab
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextPage() {
+      if (currentPageIndex < storybookPages.length - 1) {
+        goToPage(currentPageIndex + 1);
+      }
+    }
+
+    function prevPage() {
+      if (currentPageIndex > 0) {
+        goToPage(currentPageIndex - 1);
+      }
+    }
+
+    function selectBenefit(idx) {
+      selectedBenefitIndex = idx;
+      renderCurrentPage();
+    }
+
+    // =========================================================================
+    // KONTROL KUIS INTERAKTIF
+    // =========================================================================
+    function answerQuiz(optionIndex) {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      quizState.selectedOption = optionIndex;
+      if (optionIndex === quizQuestions[quizState.currentQ].correct) {
+        quizState.score++;
+      }
+      renderCurrentPage();
+    }
+
+    function nextQuizQuestion() {
+      if (quizState.currentQ < quizQuestions.length - 1) {
+        quizState.currentQ++;
+        quizState.answered = false;
+        quizState.selectedOption = null;
+      } else {
+        quizState.finished = true;
+      }
+      renderCurrentPage();
+    }
+
+    function resetQuiz() {
+      quizState = {
+        currentQ: 0,
+        score: 0,
+        answered: false,
+        selectedOption: null,
+        finished: false
+      };
+      renderCurrentPage();
+    }
+
+    // =========================================================================
+    // MODAL DAFTAR ISI & MODE NYAMAN BACA
+    // =========================================================================
+    function toggleTocModal(show) {
+      const modal = document.getElementById('tocModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function toggleFocusMode() {
+      isFocusMode = !isFocusMode;
+      const footer = document.getElementById('mainFooter');
+      const expandIcon = document.getElementById('expandIcon');
+      const compressIcon = document.getElementById('compressIcon');
+
+      if (isFocusMode) {
+        footer.classList.add('hidden');
+        expandIcon.classList.add('hidden');
+        compressIcon.classList.remove('hidden');
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
+      } else {
+        footer.classList.remove('hidden');
+        expandIcon.classList.remove('hidden');
+        compressIcon.classList.add('hidden');
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    // Navigasi Keyboard (Panah Kiri & Kanan)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+      if (e.key === 'Escape') toggleTocModal(false);
+    });
+
+    // Tutup modal saat klik area luar kotak modal
+    document.getElementById('tocModal').addEventListener('click', (e) => {
+      if (e.target.id === 'tocModal') toggleTocModal(false);
+    });
+
+    // Inisialisasi Halaman Pertama saat Web Dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCurrentPage();
+    });
+  </script>
+</body>
+</html>
